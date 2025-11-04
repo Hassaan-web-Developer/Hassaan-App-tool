@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hassaan App tools — Favicon & Icon Generator</title>
+
+  <!-- UI Fonts / Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- JSZip + FileSaver (for ZIP download) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    :root{
+      --bg1: linear-gradient(135deg, rgba(17,24,39,1) 0%, rgba(9,10,20,1) 100%);
+      --card: rgba(255,255,255,0.06);
+      --glass: rgba(255,255,255,0.06);
+      --accent: linear-gradient(90deg,#7b61ff,#fe6b7a);
+      --accent-color: #7b61ff;
+      --muted: #cbd5e1;
+      --glass-border: rgba(255,255,255,0.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,system-ui,Arial;color:#eef2ff;background:var(--bg1);-webkit-font-smoothing:antialiased}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .brand{display:flex;flex-direction:column}
+    .title{font-size:1.25rem;font-weight:800;letter-spacing:0.2px;color:white;display:flex;align-items:center;gap:10px}
+    .subtitle{color:var(--muted);font-size:0.92rem}
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .card{background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));backdrop-filter:blur(8px);border-radius:14px;padding:16px;border:1px solid var(--glass-border)}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    h2{margin:0;font-size:1.05rem}
+    label{display:block;color:var(--muted);font-size:0.9rem;margin-bottom:6px}
+    input[type="file"]{display:block}
+    .row{display:flex;gap:8px;align-items:center}
+    input[type="text"], input[type="number"], select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button{background:linear-gradient(90deg,#7b61ff,#fe6b7a);color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 12px}
+    .muted{color:var(--muted)}
+    .preview-grid{display:flex;flex-wrap:wrap;gap:12px}
+    .preview-item{width:100px;height:100px;border-radius:12px;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:8px}
+    .preview-item img{max-width:100%;max-height:100%;border-radius:6px;display:block}
+    .size-label{font-size:0.82rem;margin-top:8px;color:var(--muted)}
+    .formats{display:flex;gap:8px;align-items:center}
+    .checkbox{display:flex;gap:8px;align-items:center}
+    .small{font-size:0.85rem;color:var(--muted)}
+    .custom-sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);font-weight:700;color:var(--muted)}
+    .divider{height:1px;background:rgba(255,255,255,0.02);margin:12px 0;border-radius:2px}
+    .footer{margin-top:12px;text-align:center;color:var(--muted);font-size:0.9rem}
+    .flex-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .hint{font-size:0.85rem;color:var(--muted)}
+    .download-row{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .download-single{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+    .danger{background:linear-gradient(90deg,#ff7b7b,#ffbaba);color:#2b0a0a}
+    @media (max-width:980px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="title"><i class="fa-solid fa-pen-ruler" style="color:var(--accent-color)"></i> Hassaan App tools</div>
+        <div class="subtitle">Favicon & App Icon Generator — Glass UI • Client-side • PNG & WEBP</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left: main controls -->
+      <div class="card">
+        <div class="section-title">
+          <h2>1. Upload Source Image</h2>
+          <div class="small">Use a square image for best results (>= 512px)</div>
+        </div>
+
+        <label class="small">Choose image (PNG, JPG, WEBP)</label>
+        <input id="imgFile" type="file" accept="image/*" />
+        <div class="hint" style="margin-top:8px">Tip: Transparent PNG works for favicons & app icons.</div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">
+          <h2>2. Choose Mode & Sizes</h2>
+          <div class="small">Select a preset or enter custom sizes</div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="preset-basic" class="btn-ghost">Basic (16,32,64)</button>
+          <button id="preset-full" class="btn-ghost">Full PWA Kit</button>
+          <button id="preset-custom" class="btn-ghost">Custom</button>
+        </div>
+
+        <div id="customArea" style="display:none;margin-top:12px">
+          <label class="small">Custom sizes (comma separated, e.g. 24,48,128)</label>
+          <input id="customSizes" type="text" placeholder="e.g. 24,48,128" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">
+          <h2>3. Output Formats</h2>
+          <div class="small">Choose image formats</div>
+        </div>
+
+        <div class="formats">
+          <label class="checkbox"><input id="fmtPng" type="checkbox" checked /> PNG</label>
+          <label class="checkbox"><input id="fmtWebp" type="checkbox" /> WEBP</label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">
+          <h2>4. Generate & Preview</h2>
+          <div class="small">Preview generated icons below</div>
+        </div>
+
+        <div class="controls" style="margin-bottom:12px">
+          <button id="generateBtn">Generate Icons</button>
+          <button id="downloadAllBtn" class="btn-ghost">Download All (ZIP)</button>
+          <button id="clearBtn" class="btn-ghost">Clear</button>
+        </div>
+
+        <div id="status" class="small muted" style="margin-top:6px">No icons generated yet.</div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">
+          <h2>5. Generated Icons</h2>
+          <div class="small">Click an icon to open in new tab or use its download button</div>
+        </div>
+
+        <div id="preview" class="preview-grid"></div>
+
+        <div class="download-row" id="downloadList"></div>
+
+        <div class="footer">
+          <div>All processing happens in your browser — files are not uploaded.</div>
+        </div>
+      </div>
+
+      <!-- Right: quick options & presets -->
+      <aside class="card">
+        <h2>Presets & Sizes</h2>
+        <div style="margin-top:8px" class="muted">
+          <div class="chip">Basic: 16, 32, 64</div>
+          <div style="height:8px"></div>
+          <div class="chip">Full PWA: 16,32,48,64,128,180,192,256,384,512</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <h3 style="margin:0 0 6px 0">Quick Options</h3>
+          <div class="small">Background fill (for non-square source)</div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+            <input id="bgColor" type="color" value="#000000" />
+            <label class="small" style="margin-left:6px">Background</label>
+          </div>
+
+          <div style="margin-top:10px">
+            <label class="small">Scale mode</label>
+            <select id="scaleMode">
+              <option value="cover">Cover (fill)</option>
+              <option value="contain">Contain (fit)</option>
+            </select>
+          </div>
+
+          <div style="margin-top:12px">
+            <label class="small">Filename prefix</label>
+            <input id="prefix" type="text" placeholder="e.g. myicon" />
+            <div class="small" style="margin-top:6px">If empty, default name will be used.</div>
+          </div>
+
+          <div style="margin-top:14px">
+            <h3 style="margin:0 0 6px 0">Usage Notes</h3>
+            <ul class="muted" style="padding-left:16px">
+              <li>Prefer square images (>=512px) for best quality.</li>
+              <li>WEBP support depends on the browser.</li>
+              <li>ZIP download requires JSZip & FileSaver (loaded from CDN).</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* --- Utility / Defaults --- */
+const basicSizes = [16,32,64];
+const fullPwaSizes = [16,32,48,64,128,180,192,256,384,512];
+
+let currentSizes = basicSizes.slice();
+let sourceImage = null;
+
+/* Elements */
+const imgFile = document.getElementById('imgFile');
+const presetBasic = document.getElementById('preset-basic');
+const presetFull = document.getElementById('preset-full');
+const presetCustom = document.getElementById('preset-custom');
+const customArea = document.getElementById('customArea');
+const customSizes = document.getElementById('customSizes');
+
+const fmtPng = document.getElementById('fmtPng');
+const fmtWebp = document.getElementById('fmtWebp');
+
+const generateBtn = document.getElementById('generateBtn');
+const preview = document.getElementById('preview');
+const status = document.getElementById('status');
+const downloadList = document.getElementById('downloadList');
+const downloadAllBtn = document.getElementById('downloadAllBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+const bgColorInput = document.getElementById('bgColor');
+const scaleModeSelect = document.getElementById('scaleMode');
+const prefixInput = document.getElementById('prefix');
+
+/* Preset handlers */
+presetBasic.addEventListener('click', ()=>{
+  currentSizes = basicSizes.slice();
+  customArea.style.display = 'none';
+  status.textContent = 'Preset: Basic selected.';
+});
+presetFull.addEventListener('click', ()=>{
+  currentSizes = fullPwaSizes.slice();
+  customArea.style.display = 'none';
+  status.textContent = 'Preset: Full PWA selected.';
+});
+presetCustom.addEventListener('click', ()=>{
+  customArea.style.display = customArea.style.display === 'none' ? 'block' : 'none';
+  status.textContent = 'Custom sizes mode. Enter comma separated sizes.';
+});
+
+/* File input -> load image */
+imgFile.addEventListener('change', (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      sourceImage = img;
+      status.textContent = 'Source image loaded: ' + f.name + ' ('+img.width+'×'+img.height+')';
+      // optional preview of source
+      preview.innerHTML = '';
+      const box = document.createElement('div'); box.className='preview-item';
+      const im = document.createElement('img'); im.src = ev.target.result; im.alt='source';
+      box.appendChild(im);
+      const lbl = document.createElement('div'); lbl.className='size-label'; lbl.textContent = 'Source';
+      box.appendChild(lbl);
+      preview.appendChild(box);
+    };
+    img.onerror = function(){ alert('Invalid image file'); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(f);
+});
+
+/* Helpers: convert dataURL to blob */
+function dataURLToBlob(dataurl) {
+  const arr = dataurl.split(',');
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while(n--){
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new Blob([u8arr], {type:mime});
+}
+
+/* Draw resized icon */
+function renderIcon(img, size, options){
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  // background fill
+  ctx.fillStyle = options.bgColor || '#000';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // scale logic: 'cover' or 'contain'
+  const sw = img.width, sh = img.height;
+  let dw = canvas.width, dh = canvas.height, dx=0, dy=0;
+
+  if(options.scale === 'cover'){
+    // scale to fill and crop center
+    const scale = Math.max(dw/sw, dh/sh);
+    const rw = sw * scale, rh = sh * scale;
+    dx = (dw - rw) / 2; dy = (dh - rh) / 2;
+    ctx.drawImage(img, 0, 0, sw, sh, dx, dy, rw, rh);
+  } else {
+    // contain
+    const scale = Math.min(dw/sw, dh/sh);
+    const rw = sw * scale, rh = sh * scale;
+    dx = (dw - rw) / 2; dy = (dh - rh) / 2;
+    ctx.drawImage(img, 0, 0, sw, sh, dx, dy, rw, rh);
+  }
+
+  return canvas;
+}
+
+/* Generate icons */
+async function generateIcons(){
+  if(!sourceImage){
+    alert('Please upload a source image first.');
+    return;
+  }
+
+  // parse custom sizes if needed
+  if(customArea.style.display !== 'none' && customSizes.value.trim()){
+    const parts = customSizes.value.split(',').map(s=>parseInt(s.trim())).filter(n=>!isNaN(n) && n>0);
+    if(parts.length) currentSizes = Array.from(new Set(parts)).sort((a,b)=>a-b);
+  }
+
+  // must have at least one format selected
+  if(!fmtPng.checked && !fmtWebp.checked){
+    alert('Select at least one output format (PNG or WEBP).');
+    return;
+  }
+
+  // UI clear
+  preview.innerHTML = '';
+  downloadList.innerHTML = '';
+  status.textContent = 'Generating icons...';
+
+  const results = []; // {size, format, blob, url, filename}
+
+  const prefix = (prefixInput.value||'icon').trim();
+
+  for(const s of currentSizes){
+    // create canvas based on user options
+    const c = renderIcon(sourceImage, s, {bgColor: bgColorInput.value, scale: scaleModeSelect.value});
+
+    if(fmtPng.checked){
+      // PNG via toDataURL (lossless)
+      const data = c.toDataURL('image/png');
+      const blob = dataURLToBlob(data);
+      const filename = `${prefix}_${s}x${s}.png`;
+      const url = URL.createObjectURL(blob);
+      results.push({size:s,format:'png',blob,url,filename});
+    }
+
+    if(fmtWebp.checked){
+      // WEBP using toBlob
+      // await canvas.toBlob
+      const blob = await new Promise(res=>{
+        c.toBlob(res, 'image/webp', 0.92);
+      });
+      const filename = `${prefix}_${s}x${s}.webp`;
+      const url = URL.createObjectURL(blob);
+      results.push({size:s,format:'webp',blob,url,filename});
+    }
+  }
+
+  // Build preview grid and download list
+  for(const r of results){
+    // preview item (group by size, show both formats if available)
+    let box = document.createElement('div'); box.className='preview-item';
+    const img = document.createElement('img'); img.src = r.url; img.alt = r.filename;
+    box.appendChild(img);
+    const lbl = document.createElement('div'); lbl.className='size-label'; lbl.textContent = `${r.size} × ${r.format.toUpperCase()}`;
+    box.appendChild(lbl);
+    // click to open
+    box.addEventListener('click', ()=> window.open(r.url, '_blank'));
+    preview.appendChild(box);
+
+    // download row
+    const row = document.createElement('div'); row.className='download-single';
+    const info = document.createElement('div'); info.innerHTML = `<div style="font-weight:700">${r.filename}</div><div class="small" style="margin-top:4px">${Math.round(r.blob.size/1024)} KB</div>`;
+    const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px';
+    const a = document.createElement('a'); a.href = r.url; a.download = r.filename; a.className='btn-ghost'; a.textContent='Download';
+    const copyBtn = document.createElement('button'); copyBtn.className='btn-ghost'; copyBtn.textContent='Open';
+    copyBtn.addEventListener('click', ()=> window.open(r.url, '_blank'));
+    actions.appendChild(a); actions.appendChild(copyBtn);
+    row.appendChild(info); row.appendChild(actions);
+    downloadList.appendChild(row);
+  }
+
+  status.textContent = `Generated ${results.length} file(s).`;
+  // store results for zip
+  window.__generated = results;
+}
+
+/* Download All as ZIP */
+downloadAllBtn.addEventListener('click', async ()=>{
+  const results = window.__generated || [];
+  if(results.length === 0){ alert('No generated files. Click Generate Icons first.'); return; }
+  status.textContent = 'Preparing ZIP...';
+
+  try{
+    const zip = new JSZip();
+    const folder = zip.folder('icons') || zip;
+    for(const r of results){
+      const arr = await r.blob.arrayBuffer();
+      folder.file(r.filename, arr);
+    }
+    const content = await zip.generateAsync({type:"blob"});
+    saveAs(content, (prefixInput.value||'icons') + '_icons.zip');
+    status.textContent = 'ZIP ready & downloaded.';
+  }catch(e){
+    console.error(e);
+    alert('ZIP generation failed: ' + e.message);
+    status.textContent = 'ZIP failed.';
+  }
+});
+
+/* Clear */
+clearBtn.addEventListener('click', ()=>{
+  preview.innerHTML = '';
+  downloadList.innerHTML = '';
+  status.textContent = 'Cleared.';
+  window.__generated = [];
+});
+
+/* Generate button */
+generateBtn.addEventListener('click', generateIcons);
+
+/* Helpful: allow Enter to trigger generate in custom field */
+customSizes.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); generateBtn.click(); } });
+
+/* Initialize UI */
+(function init(){
+  // default
+  currentSizes = basicSizes.slice();
+  customArea.style.display = 'none';
+  fmtPng.checked = true;
+  fmtWebp.checked = false;
+})();
+</script>
+</body>
+</html>
